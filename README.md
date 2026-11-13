@@ -134,7 +134,7 @@ Stato delle tappe, sitemap, `llms.txt` e dati strutturati si calcolano alla buil
 
 ## Da sapere
 
-- **Font Bukra**: il titolo della home usa Bukra, che non è su Google Fonts. Chi non ce l'ha vede Host Grotesk. Per mostrarlo a tutti serve il file `.woff2` con licenza web (istruzioni in `tour.css`, cerca "Bukra").
+- **Font**: titoli in Bukra e testo in Plus Jakarta Sans, come rankwit.ai. I due file sono in `public/fonts/` (gli stessi del sito principale) e si caricano da `Base.astro`. Le immagini per i social (`npm run og`) usano ancora Host Grotesk.
 - **Anteprima**: `.github/workflows/anteprima.yml` pubblica `npm run build:anteprima` su GitHub Pages a ogni modifica e una volta al giorno. Non serve per lab.rankwit.ai e si può togliere. Nell'anteprima i moduli non inviano nulla (inviano solo da visibility-lab.rankwit.ai, `localhost` e `*.pages.dev`).
 - **Video**: la sezione "Com'è andata a Firenze" usa `/assets/evento-rimini.mp4` del sito attuale, come la versione precedente.
 

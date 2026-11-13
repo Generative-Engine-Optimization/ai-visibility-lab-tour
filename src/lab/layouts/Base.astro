@@ -54,11 +54,9 @@ const GTM_ID = "GTM-PPVD9VLM";
 <meta name="twitter:title" content={titolo}>
 <meta name="twitter:description" content={descrizione}>
 <meta name="twitter:image" content={og}>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,400..800;1,400..800&family=Inter:wght@400;500;600&display=swap">
-{home && <link rel="preload" href={base + "/fonts/bukra-700.woff2"} as="font" type="font/woff2" crossorigin>}
-<style is:inline set:html={`@font-face{font-family:"Bukra";src:url("${base}/fonts/bukra-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}`}></style>
+<link rel="preload" href={base + "/fonts/plus-jakarta-sans.woff2"} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={base + "/fonts/bukra-700.woff2"} as="font" type="font/woff2" crossorigin>
+<style is:inline set:html={`@font-face{font-family:"Bukra";src:url("${base}/fonts/bukra-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Plus Jakarta Sans";src:url("${base}/fonts/plus-jakarta-sans.woff2") format("woff2");font-weight:300 800;font-style:normal;font-display:swap}`}></style>
 {jsonld.length > 0 && <script type="application/ld+json" is:inline set:html={grafo(jsonld)} />}
 {home && (
   /* vecchi link della pagina unica (#pistoia, #hotel...): portano alle pagine nuove */
