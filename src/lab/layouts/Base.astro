@@ -43,7 +43,7 @@ const GTM_ID = "GTM-PPVD9VLM";
 {!ANTEPRIMA && <link rel="sitemap" href="/sitemap-index.xml">}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
-<meta property="og:site_name" content="AI Visibility Lab · RankWit AI">
+<meta property="og:site_name" content="AI Visibility Lab | RankWit">
 <meta property="og:title" content={titolo}>
 <meta property="og:description" content={descrizione}>
 <meta property="og:url" content={canonico}>
@@ -57,6 +57,8 @@ const GTM_ID = "GTM-PPVD9VLM";
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,400..800;1,400..800&family=Inter:wght@400;500;600&display=swap">
+{home && <link rel="preload" href={base + "/fonts/bukra-700.woff2"} as="font" type="font/woff2" crossorigin>}
+<style is:inline set:html={`@font-face{font-family:"Bukra";src:url("${base}/fonts/bukra-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}`}></style>
 {jsonld.length > 0 && <script type="application/ld+json" is:inline set:html={grafo(jsonld)} />}
 {home && (
   /* vecchi link della pagina unica (#pistoia, #hotel...): portano alle pagine nuove */
@@ -91,8 +93,9 @@ const GTM_ID = "GTM-PPVD9VLM";
 )}
 </head>
 <body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
 <Header attuale={attuale} />
-<slot />
+<div id="contenuto" tabindex="-1"><slot /></div>
 <Footer />
 <CookieBanner />
 <script>
