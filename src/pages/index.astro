@@ -88,7 +88,7 @@ const mappaLabel = "Mappa delle tappe: " + TAPPE.map((c) => c.citta + " (" + s.l
   <section class="band" id="tappe">
     <div class="wrap">
       <div class="sec-head split">
-        <div style="display:grid;gap:16px"><p class="eyebrow">Tappe</p><h2 class="h2">Calendario delle tappe</h2></div>
+        <div class="sec-title"><p class="eyebrow">Tappe</p><h2 class="h2">Calendario delle tappe</h2></div>
         <p class="lead">Qui trovi le tappe concluse e quelle in arrivo. Per le città segnate come «Prossimamente» pubblichiamo data e sede appena sono definite.</p>
       </div>
       <Board />
@@ -98,7 +98,7 @@ const mappaLabel = "Mappa delle tappe: " + TAPPE.map((c) => c.citta + " (" + s.l
   <section class="band band-night on-night" id="video">
     <div class="wrap">
       <div class="sec-head split">
-        <div style="display:grid;gap:16px"><p class="eyebrow">La prima edizione</p><h2 class="h2">Com'è andata <em>a Firenze</em></h2></div>
+        <div class="sec-title"><p class="eyebrow">La prima edizione</p><h2 class="h2">Com'è andata <em>a Firenze</em></h2></div>
         <p class="lead">Il 23 settembre all'Innovation Center di Fondazione CR Firenze, con il report di ogni partecipante sul tavolo.</p>
       </div>
       <figure class="vid" id="vid-box">
@@ -111,7 +111,7 @@ const mappaLabel = "Mappa delle tappe: " + TAPPE.map((c) => c.citta + " (" + s.l
   <section class="band band-surface" id="come">
     <div class="wrap">
       <div class="sec-head split">
-        <div style="display:grid;gap:16px"><p class="eyebrow">Partecipare</p><h2 class="h2">Come si partecipa</h2></div>
+        <div class="sec-title"><p class="eyebrow">Partecipare</p><h2 class="h2">Come si partecipa</h2></div>
         <p class="lead">Dalla candidatura al giorno della tappa bastano due moduli online. Non chiediamo accessi al tuo sito.</p>
       </div>
       <div class="enter solo">
@@ -124,7 +124,7 @@ const mappaLabel = "Mappa delle tappe: " + TAPPE.map((c) => c.citta + " (" + s.l
     <div class="wrap report-grid">
       <div>
         <p class="eyebrow">Report</p>
-        <h2 class="h2" style="margin:16px 0 20px">Cosa c'è <em>nel report</em></h2>
+        <h2 class="h2">Cosa c'è <em>nel report</em></h2>
         <p class="lead">Il report mostra come gli assistenti AI descrivono la tua struttura e cosa, nel sito, ne limita la visibilità.</p>
         <dl class="parts">
           {REPORT.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}
@@ -188,7 +188,7 @@ const mappaLabel = "Mappa delle tappe: " + TAPPE.map((c) => c.citta + " (" + s.l
   <section class="band" id="sessioni">
     <div class="wrap">
       <div class="sec-head split">
-        <div style="display:grid;gap:16px"><p class="eyebrow">Programma</p><h2 class="h2">Gli argomenti <em>delle sessioni</em></h2></div>
+        <div class="sec-title"><p class="eyebrow">Programma</p><h2 class="h2">Gli argomenti <em>delle sessioni</em></h2></div>
         <p class="lead">Una giornata di formazione in quattro parti, dal quadro generale agli strumenti pratici. Ogni partecipante ha il proprio report e lo usa come esempio concreto durante le sessioni. Durata e orari dipendono dal formato e sono indicati nella pagina di ogni tappa.</p>
       </div>
       <div class="programme topics">

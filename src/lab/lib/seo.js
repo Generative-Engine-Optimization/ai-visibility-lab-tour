@@ -68,7 +68,7 @@ export function evento(t, { url, immagine, descrizione }){
   const ev = {
     "@type": "EducationEvent",
     "@id": url + "#evento",
-    name: "AI Visibility Lab " + dove(t) + (t.edizione ? " · " + t.edizione : ""),
+    name: "AI Visibility Lab " + dove(t) + (t.edizione ? ", " + t.edizione : ""),
     description: descrizione,
     url,
     image: immagine ? [immagine] : undefined,
@@ -126,7 +126,7 @@ export function descrTappa(t){
 }
 /* meta description della pagina di una tappa (non dipende dalla data di oggi, così resta valida anche dopo la tappa) */
 export function metaTappa(t){
-  if (t.intro) return t.edizione + " dell'AI Visibility Lab " + dove(t) + ", " + t.data + ": " + low(t.formato) + " · " + t.sedeBreve + ". Programma e partner.";
+  if (t.intro) return t.edizione + " dell'AI Visibility Lab " + dove(t) + ", " + t.data + ": " + low(t.formato) + ", " + t.sedeBreve + ". Programma e partner.";
   if (!t.dataISO) return t.citta + " è tra le città in cui pensiamo di portare l'AI Visibility Lab. Data e sede da definire: lascia i tuoi dati per essere avvisato.";
   return "AI Visibility Lab " + dove(t) + ", " + t.data + (t.collab ? ", in collaborazione con " + t.collab : "") + ": formazione sulla visibilità negli assistenti AI per hotel e destinazioni.";
 }
