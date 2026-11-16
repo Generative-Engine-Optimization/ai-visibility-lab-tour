@@ -49,7 +49,7 @@ export const TAPPE = [
   { id:"pistoia", citta:"Pistoia", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-10-30", lat:43.9330, lon:10.9170, domanda:"hotel per famiglie sulla Montagna Pistoiese" },
   { id:"follonica", citta:"Follonica", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-11-23", lat:42.9187, lon:10.7616, domanda:"hotel a Follonica sul mare con spiaggia privata" },
   { id:"venezia", citta:"Venezia", regione:"Veneto", presso:"al BITESP", dataISO:"2026-11-25", lat:45.4408, lon:12.3155, domanda:"hotel a Venezia con vista sul Canal Grande" },
-  { id:"garfagnana", citta:"Garfagnana", prep:"in", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-12-03", lat:44.1093, lon:10.4110, domanda:"agriturismo in Garfagnana per un weekend" },
+  { id:"garfagnana", citta:"Garfagnana", prep:"in", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-12-10", lat:44.1093, lon:10.4110, domanda:"agriturismo in Garfagnana per un weekend" },
   /* Prossimamente: città senza data (SEGNAPOSTO). Per fissarle, aggiungi dataISO. */
   { id:"bologna", citta:"Bologna", regione:"Emilia-Romagna", lat:44.4949, lon:11.3426, domanda:"hotel a Bologna vicino alla fiera" },
   { id:"milano", citta:"Milano", regione:"Lombardia", lat:45.4642, lon:9.1900, domanda:"hotel vicino a Fiera Milano Rho" },
