@@ -109,6 +109,8 @@ function aggiornaStati(){
       + '<p>Vuoi partecipare alla prossima? Lascia i tuoi dati e ti scriviamo quando apriamo le candidature.</p>'
       + '<a class="btn btn-primary" href="' + url("/#avvisami") + '">Avvisami per la prossima tappa <span class="arr" aria-hidden="true">→</span></a>'
       + (t.link ? '<a class="link" href="' + esc(t.link) + '" target="_blank" rel="noopener">Pagina dell\'edizione su lab.rankwit.ai ↗</a>' : "") + "</div>";
+    /* il modulo a lato non c'è più: il tasto della testata porta a quello della home */
+    main.querySelectorAll('[data-richiesta][href="#side-form"]').forEach(function(a){ a.href = url("/#avvisami"); });
   }
   main.querySelectorAll('[data-se="futuro"]').forEach(function(el){ el.hidden = passata; });
   const fr = main.querySelector("[data-frase]"); if (fr) fr.textContent = fraseTappa(t, S);

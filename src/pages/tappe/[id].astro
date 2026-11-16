@@ -8,7 +8,7 @@
 import Base from "../../lab/layouts/Base.astro";
 import MapTour from "../../lab/components/MapTour.astro";
 import FormAvvisami from "../../lab/components/FormAvvisami.astro";
-import { TAPPE, BY, SITO, stati, oggiRoma, testiAttesa, fraseTappa, doveTappa, titoloMateriali, completa, indicizzabile, dove } from "../../lab/lib/tour.js";
+import { TAPPE, BY, SITO, stati, oggiRoma, testiAttesa, fraseTappa, doveTappa, titoloMateriali, completa, indicizzabile, dove, conChi } from "../../lab/lib/tour.js";
 import { SESSIONI, PREVISTO } from "../../lab/lib/contenuti.js";
 import { LOGHI } from "../../lab/lib/loghi.js";
 import { u } from "../../lab/lib/url.js";
@@ -35,6 +35,10 @@ const colore = passata ? "var(--lilac)" : "var(--mint)";
 const attesa = testiAttesa(t, s);
 /* modulo della pagina: per una tappa conclusa senza programma si chiede la prossima */
 const cittaModulo = piena ? t.citta : (passata ? (s.NEXT ? s.NEXT.citta : "") : t.citta);
+/* tasto "Richiedi la partecipazione gratuita": porta al modulo che il sito usa già, con la tappa già scelta.
+   Pagina senza programma: il modulo in fondo alla pagina. Pagina con programma: il modulo nel riquadro a lato,
+   oppure, se la tappa è conclusa, quello della home, che propone la prossima tappa. */
+const hrefRichiesta = !piena ? "#tappa-form" : (passata ? u("/#avvisami") : "#side-form");
 const titoloModulo = cittaModulo ? "Avvisami per " + cittaModulo : "Avvisami per le prossime tappe";
 
 const jsonld = [
@@ -66,13 +70,14 @@ const logo = (n) => ({ src: u("/assets/loghi/" + n + ".webp"), width: LOGHI[n][0
         <h1 class:list={["t-city", { outline: !passata }]}><span class="sr-only">AI Visibility Lab {t.prep || "a"} </span>{t.citta}</h1>
         {piena
           ? <p class="t-ed">AI Visibility Lab · {t.edizione}</p>
-          : t.collab && <p class="t-ed">In collaborazione con {t.collab}</p>}
+          : conChi(t) && <p class="t-ed">{conChi(t)}</p>}
         <p class="t-coord tab">{t.coord}</p>
+        {piena && <div class="t-cta"><a class="btn btn-light" href={hrefRichiesta} data-richiesta>Richiedi la partecipazione gratuita <span class="arr" aria-hidden="true">→</span></a></div>}
         {!piena && (
           <>
             <p class="t-soon" data-attesa="titolo">{attesa.titolo}</p>
             <p class="t-soon-text" data-attesa="testo">{attesa.testo}</p>
-            <div class="t-cta"><a class="btn btn-light" href="#tappa-form" id="t-avvisami">Avvisami <span class="arr" aria-hidden="true">→</span></a></div>
+            <div class="t-cta"><a class="btn btn-light" href={hrefRichiesta} id="t-avvisami" data-richiesta>Richiedi la partecipazione gratuita <span class="arr" aria-hidden="true">→</span></a></div>
           </>
         )}
       </div>

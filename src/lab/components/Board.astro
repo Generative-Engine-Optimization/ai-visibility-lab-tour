@@ -2,7 +2,7 @@
 /* Tabellone a palette con tutte le tappe. Le righe sono già nell'HTML (le leggono anche motori e assistenti AI);
    il browser aggiorna lo stato secondo la data di oggi e fa girare le palette. */
 import Mark from "./Mark.astro";
-import { TAPPE, stati, oggiRoma, low, esc } from "../lib/tour.js";
+import { TAPPE, stati, oggiRoma, low, esc, conChi } from "../lib/tour.js";
 import { u } from "../lib/url.js";
 
 const s = stati(oggiRoma());
@@ -13,7 +13,7 @@ function flaps(str, n){
 }
 const righe = TAPPE.map((t) => {
   const ed = !t.intro
-    ? (t.tabellone ? "<b>" + esc(t.citta) + "</b>" : "") + (t.collab ? "In collaborazione con " + esc(t.collab) : "")
+    ? (t.tabellone ? "<b>" + esc(t.citta) + "</b>" : "") + esc(conChi(t))
     : "<b>" + esc(t.edizione) + "</b>" + esc(t.formato) + " · " + esc(t.sedeBreve);
   return '<a class="dep is-' + s.cls(t) + (s.shown[t.id] ? "" : " extra") + '" data-id="' + t.id + '" href="' + u("/tappe/" + t.id + "/") + '" aria-label="' + esc(t.citta + ", " + t.data + ", " + (t.edizione || "formato da definire") + ", " + s.label(t)) + '">'
     + '<span class="d-time">' + flaps(t.board, 6) + "</span>"

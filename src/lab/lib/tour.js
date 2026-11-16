@@ -11,6 +11,8 @@ export const SITO = "https://visibility-lab.rankwit.ai";
    - lat e lon: posizione sulla mappa. Per i nomi lunghi: breve (etichetta sulla mappa) e tabellone (massimo 11 caratteri).
    - Una tappa senza "intro" mostra la pagina "Informazioni disponibili a breve" con il modulo Avvisami.
    - collab: chi organizza la tappa con noi, scritto come "In collaborazione con ..." nel tabellone e nella pagina della tappa.
+   - presso: la manifestazione che ospita la tappa, scritta con la preposizione ("al BITESP"). Compare nel tabellone,
+     nella pagina della tappa e nei testi, al posto di "sede da definire".
    - regione, e quando sono noti luogo (nome della sede), indirizzo e comune: finiscono nei dati strutturati
      dell'evento, letti da Google e dagli assistenti AI. Senza comune si usa il nome della città.
    - prezzo { lowPrice, highPrice } in euro, oppure gratuito:true, se il costo è noto. ivaEsclusa:true se il prezzo è + IVA.
@@ -46,12 +48,12 @@ export const TAPPE = [
   { id:"casentino", citta:"Casentino", prep:"in", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-10-27", lat:43.6966, lon:11.8146, domanda:"dove dormire in Casentino vicino a Camaldoli" },
   { id:"pistoia", citta:"Pistoia", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-10-30", lat:43.9330, lon:10.9170, domanda:"hotel per famiglie sulla Montagna Pistoiese" },
   { id:"follonica", citta:"Follonica", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-11-23", lat:42.9187, lon:10.7616, domanda:"hotel a Follonica sul mare con spiaggia privata" },
+  { id:"venezia", citta:"Venezia", regione:"Veneto", presso:"al BITESP", dataISO:"2026-11-25", lat:45.4408, lon:12.3155, domanda:"hotel a Venezia con vista sul Canal Grande" },
   { id:"garfagnana", citta:"Garfagnana", prep:"in", regione:"Toscana", collab:"ANCI Toscana", dataISO:"2026-12-03", lat:44.1093, lon:10.4110, domanda:"agriturismo in Garfagnana per un weekend" },
   /* Prossimamente: città senza data (SEGNAPOSTO). Per fissarle, aggiungi dataISO. */
   { id:"bologna", citta:"Bologna", regione:"Emilia-Romagna", lat:44.4949, lon:11.3426, domanda:"hotel a Bologna vicino alla fiera" },
   { id:"milano", citta:"Milano", regione:"Lombardia", lat:45.4642, lon:9.1900, domanda:"hotel vicino a Fiera Milano Rho" },
   { id:"torino", citta:"Torino", regione:"Piemonte", lat:45.0703, lon:7.6869, domanda:"hotel a Torino vicino a Porta Nuova" },
-  { id:"venezia", citta:"Venezia", regione:"Veneto", lat:45.4408, lon:12.3155, domanda:"hotel a Venezia con vista sul Canal Grande" },
   { id:"roma", citta:"Roma", regione:"Lazio", lat:41.9028, lon:12.4964, domanda:"dove dormire a Roma vicino a San Pietro" },
   { id:"napoli", citta:"Napoli", regione:"Campania", lat:40.8518, lon:14.2681, domanda:"hotel a Napoli vicino al porto per i traghetti" }
 ];
@@ -68,6 +70,10 @@ const STAGIONI = {Inverno:"INV",Primavera:"PRI",Estate:"EST",Autunno:"AUT"};
 
 /* "a Firenze", "in Casentino" */
 export function dove(t){ return (t.prep || "a") + " " + t.citta; }
+/* riga breve su chi ospita o organizza la tappa: "In collaborazione con ANCI Toscana", "Al BITESP" */
+export function conChi(t){ return t.collab ? "In collaborazione con " + t.collab : (t.presso ? t.presso.charAt(0).toUpperCase() + t.presso.slice(1) : ""); }
+/* lo stesso dentro una frase: ", in collaborazione con ANCI Toscana", ", al BITESP" */
+export function conChiFrase(t){ return (t.collab ? ", in collaborazione con " + t.collab : "") + (t.presso ? ", " + t.presso : ""); }
 export function low(s){ return s.charAt(0).toLowerCase() + s.slice(1); }
 export function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 
@@ -131,7 +137,7 @@ export function testiAttesa(t, s){
   };
   if (t.dataISO) return {
     titolo: "Informazioni disponibili a breve",
-    testo: "La tappa " + (t.prep ? "in " : "di ") + t.citta + (s.isToday(t) ? " è oggi, " : " è in programma il ") + t.data + ". Sede e programma saranno pubblicati su questa pagina. Lascia i tuoi dati e ti avvisiamo appena apriamo le candidature."
+    testo: "La tappa " + (t.prep ? "in " : "di ") + t.citta + (s.isToday(t) ? " è oggi, " : " è in programma il ") + t.data + (t.presso ? ", " + t.presso + ". Orario e programma" : ". Sede e programma") + " saranno pubblicati su questa pagina. Lascia i tuoi dati e ti avvisiamo appena apriamo le candidature."
   };
   return {
     titolo: "Informazioni disponibili a breve",
@@ -142,12 +148,12 @@ export function testiAttesa(t, s){
 /* altri testi della pagina di una tappa che cambiano quando la tappa si conclude
    (la pagina li scrive per il giorno della pubblicazione, il browser li aggiorna se serve) */
 export function fraseTappa(t, s){
-  const con = t.collab ? ", in collaborazione con " + t.collab : "";
+  const con = conChiFrase(t);
   if (!t.dataISO) return t.citta + " è tra le città in cui pensiamo di portare l'AI Visibility Lab: data e sede sono ancora da definire.";
   return "Il " + t.data + " l'AI Visibility Lab " + (s.isPast(t) ? "ha fatto" : "fa") + " tappa " + dove(t) + con + ".";
 }
 export function doveTappa(t, s){
-  return t.citta + (t.regione ? ", " + t.regione : "") + (s.isPast(t) ? "" : " · sede da definire");
+  return t.citta + (t.regione ? ", " + t.regione : "") + (s.isPast(t) ? "" : (t.presso ? " · " + t.presso : " · sede da definire"));
 }
 export function titoloMateriali(t, s){ return s.isPast(t) ? "Cosa hanno ricevuto i partecipanti" : "Cosa ricevono i partecipanti"; }
 /* "la tappa di Pistoia", "la tappa in Casentino" (anche per città scritte in un modulo) */

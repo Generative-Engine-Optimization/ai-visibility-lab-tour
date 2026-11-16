@@ -1,6 +1,6 @@
 /* /llms.txt: riassunto del sito in testo semplice, per gli assistenti AI (formato llmstxt.org).
    Si genera da solo a ogni pubblicazione, con le stesse tappe e le stesse domande delle pagine. */
-import { TAPPE, SITO, MAIL, stati, oggiRoma, dove, low, dataEstesa } from "../lab/lib/tour.js";
+import { TAPPE, SITO, MAIL, stati, oggiRoma, dove, low, dataEstesa, conChi } from "../lab/lib/tour.js";
 import { FAQ } from "../lab/lib/faq.js";
 import { SESSIONI, REPORT, PASSI, ASSISTENTI } from "../lab/lib/contenuti.js";
 
@@ -13,7 +13,7 @@ export function GET(){
     const stato = s.label(t).toLowerCase();
     const extra = t.intro
       ? `${t.edizione}. ${t.formato}, ${t.orario}. Sede: ${t.sede}. Posti: ${t.posti}${t.postiNota ? ", " + t.postiNota : ""}. Costo: ${t.costo}.`
-      : (t.collab ? `In collaborazione con ${t.collab}. ` : "") + (s.isPast(t) ? "Resoconto da pubblicare." : "Sede e programma da pubblicare.");
+      : (conChi(t) ? conChi(t) + ". " : "") + (s.isPast(t) ? "Resoconto da pubblicare." : (t.presso ? "Orario e programma da pubblicare." : "Sede e programma da pubblicare."));
     return `- [AI Visibility Lab ${dove(t)}, ${t.data}](${SITO}/tappe/${t.id}/): ${stato}. ${extra}`;
   };
   const testo = `# AI Visibility Lab

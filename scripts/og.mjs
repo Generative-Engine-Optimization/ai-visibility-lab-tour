@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { TAPPE, stati, oggiRoma, dove, esc } from "../src/lab/lib/tour.js";
+import { TAPPE, stati, oggiRoma, dove, esc, conChi } from "../src/lab/lib/tour.js";
 import { MAP_W, MAP_H } from "../src/lab/lib/mappa.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,15 +71,19 @@ const immagini = [
   { nome: "destinations", html: page(`<div class="txt">${brand}<h1>L'AI parla del<br>tuo territorio.<em>Spesso sbagliando.</em></h1><p class="sub">Il Lab per DMO, consorzi, comuni e uffici turistici.</p><p class="url">visibility-lab.rankwit.ai/destinations</p></div>${pins()}`) }
 ].concat(TAPPE.map((t) => {
   const size = Math.min(132, Math.floor(560 / (t.citta.length * 0.56)));
-  const dettaglio = t.intro ? t.edizione + " · " + t.sedeBreve : (t.collab ? "In collaborazione con " + t.collab : "Data e sede da definire");
+  const dettaglio = t.intro ? t.edizione + " · " + t.sedeBreve : (conChi(t) || "Data e sede da definire");
   return { nome: t.id, html: page(`<div class="txt">${brand}<h1 class="city" style="font-size:${size}px">${esc(t.citta)}</h1><p class="when">${t.dataISO ? esc(t.data) : "Prossimamente"}</p><p class="sub">${esc(dettaglio)}</p><p class="url">visibility-lab.rankwit.ai/tappe/${t.id}</p></div>${pins(t.id)}`) };
 }));
 
 const out = join(root, "public/og");
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+/* OG_CHROME: percorso di un Chromium già installato, se quello di Playwright non c'è */
+const browser = await chromium.launch(process.env.OG_CHROME ? { executablePath: process.env.OG_CHROME } : {});
 const p = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+/* "npm run og -- venezia" rifà solo le immagini indicate */
+const solo = process.argv.slice(2);
 for (const im of immagini){
+  if (solo.length && !solo.includes(im.nome)) continue;
   await p.setContent(im.html, { waitUntil: "load" });
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: join(out, im.nome + ".png"), clip: { x: 0, y: 0, width: 1200, height: 630 } });

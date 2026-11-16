@@ -1,6 +1,6 @@
 /* Dati strutturati (schema.org, JSON-LD) condivisi dalle pagine.
    Gli indirizzi puntano sempre al sito vero (visibility-lab.rankwit.ai), anche nell'anteprima. */
-import { SITO, MAIL, dove, low } from "./tour.js";
+import { SITO, MAIL, dove, low, conChiFrase } from "./tour.js";
 import { ogTappa } from "./og.js";
 
 export const ORG_ID = "https://www.rankwit.ai/#organization";
@@ -121,14 +121,14 @@ export function serie(tappe, completo = false){
 /* descrizione breve di una tappa (dati strutturati e meta description) */
 export function descrTappa(t){
   if (t.intro) return t.intro[0];
-  return "Tappa dell'AI Visibility Lab " + dove(t) + (t.dataISO ? " il " + t.data : "") + (t.collab ? ", in collaborazione con " + t.collab : "")
+  return "Tappa dell'AI Visibility Lab " + dove(t) + (t.dataISO ? " il " + t.data : "") + conChiFrase(t)
     + ": formazione sulla visibilità negli assistenti AI per hotel, strutture ricettive e destinazioni.";
 }
 /* meta description della pagina di una tappa (non dipende dalla data di oggi, così resta valida anche dopo la tappa) */
 export function metaTappa(t){
   if (t.intro) return t.edizione + " dell'AI Visibility Lab " + dove(t) + ", " + t.data + ": " + low(t.formato) + ", " + t.sedeBreve + ". Programma e partner.";
   if (!t.dataISO) return t.citta + " è tra le città in cui pensiamo di portare l'AI Visibility Lab. Data e sede da definire: lascia i tuoi dati per essere avvisato.";
-  return "AI Visibility Lab " + dove(t) + ", " + t.data + (t.collab ? ", in collaborazione con " + t.collab : "") + ": formazione sulla visibilità negli assistenti AI per hotel e destinazioni.";
+  return "AI Visibility Lab " + dove(t) + ", " + t.data + conChiFrase(t) + ": formazione sulla visibilità negli assistenti AI per hotel e destinazioni.";
 }
 export function eventoTappa(t){
   const url = SITO + "/tappe/" + t.id + "/";
