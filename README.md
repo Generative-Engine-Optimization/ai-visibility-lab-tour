@@ -50,7 +50,7 @@ scripts/og.mjs             rigenera le immagini di public/og
 
 ## Comandi
 
-Node 22.12 o successivo.
+Node 22.13 o successivo.
 
 ```
 npm install
@@ -130,7 +130,7 @@ Il browser manda anche `extra_field` (campo trappola, invisibile alle persone: s
 | `RATE_DB` | binding D1 del progetto Pages | database del contatore di invii. Senza, il limite è spento. La tabella si crea da sola al primo invio |
 | `RATE_SALT` | secret del progetto Pages | testo casuale lungo, serve a non salvare gli IP in chiaro. Se manca il limite resta spento |
 
-Per attivare la verifica, **in quest'ordine**: creare il widget in Cloudflare con l'hostname `visibility-lab.rankwit.ai` (e gli altri da cui si inviano moduli), pubblicare con `PUBLIC_TURNSTILE_SITE_KEY`, controllare che il widget compaia quando si comincia a compilare un modulo, e solo dopo impostare `TURNSTILE_SECRET` e ripubblicare. Nell'ordine inverso gli invii verrebbero rifiutati. Per tornare indietro si toglie `TURNSTILE_SECRET` e si ripubblica.
+Per attivare la verifica, **in quest'ordine**: creare il widget in Cloudflare con tutti gli hostname da cui si usano i moduli (`visibility-lab.rankwit.ai` e, se servono, gli altri di `FORM_HOSTS` in `src/lab/scripts/tour.js`: `lab.rankwit.ai` e il dominio `*.pages.dev` del progetto), pubblicare con `PUBLIC_TURNSTILE_SITE_KEY`, controllare che il widget compaia quando si comincia a compilare un modulo, e solo dopo impostare `TURNSTILE_SECRET` e ripubblicare. Nell'ordine inverso gli invii verrebbero rifiutati. Per tornare indietro si toglie `TURNSTILE_SECRET` e si ripubblica.
 
 Con `TURNSTILE_SECRET` impostato, un token assente, non valido o non verificabile blocca l'invio. Il limite è di 5 invii per IP e 30 per modulo ogni 15 minuti; se il database non risponde l'invio passa.
 
