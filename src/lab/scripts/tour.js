@@ -287,7 +287,7 @@ function campi(f, p){
   f.addEventListener("change", function(e){ if (e.target.tagName === "SELECT" && e.target.getAttribute("aria-invalid") === "true") setErr(e.target.id.replace(p + "-", ""), ""); });
   return { $: $, v: v, setErr: setErr };
 }
-const TEL_ERR = "Scrivi un solo numero di telefono, da 6 a 15 cifre.";
+const TEL_ERR = "Scrivi un solo numero di telefono, senza lettere, da 6 a 15 cifre.";
 function errore(alert, err, cosa){
   const code = err && err.code, scrivi = "scrivici a <code>" + MAIL + "</code>.";
   alert.innerHTML = code === "verifica" ? "La verifica antispam non è riuscita. Riprova tra qualche secondo oppure " + scrivi

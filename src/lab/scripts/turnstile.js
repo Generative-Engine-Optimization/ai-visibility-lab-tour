@@ -30,6 +30,9 @@ export function creaVerifica(f, p, attivo){
   /* chiude l'attesa di un invio, se ce n'è uno in corso */
   const chiudi = function(err){ if (sospeso){ const s = sospeso; sospeso = null; clearTimeout(s.timer); if (err) s.ko(err); else s.ok(token); } };
 
+  /* la verifica è finita senza un token valido */
+  const senzaToken = function(){ token = ""; daCompletare = false; };
+
   const prepara = function(){
     if (id !== null || !f.querySelector("#" + p + "-verifica")) return;
     carica().then(function(){
@@ -41,9 +44,10 @@ export function creaVerifica(f, p, attivo){
         size: box.clientWidth >= 300 ? "flexible" : "compact",
         "response-field": false, "refresh-expired": "auto",
         callback: function(t){ token = t; daCompletare = false; chiudi(); },
-        "expired-callback": function(){ token = ""; },
-        "timeout-callback": function(){ token = ""; },
-        "error-callback": function(){ token = ""; chiudi(); return true; },
+        "expired-callback": senzaToken,
+        "timeout-callback": senzaToken,
+        "error-callback": function(){ senzaToken(); chiudi(); return true; },
+        "unsupported-callback": function(){ senzaToken(); chiudi(); },
         "before-interactive-callback": function(){ daCompletare = true; chiudi({ code: "attesa" }); },
         "after-interactive-callback": function(){ daCompletare = false; }
       });
