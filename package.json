@@ -9,6 +9,7 @@
     "build:anteprima": "ANTEPRIMA=1 astro build",
     "preview": "astro preview",
     "og": "node scripts/og.mjs",
+    "test": "node --test",
     "deploy": "astro build && wrangler pages deploy dist --project-name visibility-lab --branch main --commit-dirty=true"
   },
   "dependencies": {

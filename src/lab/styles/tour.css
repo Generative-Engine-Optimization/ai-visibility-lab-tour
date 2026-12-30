@@ -484,6 +484,8 @@ html:not(.js) .board-more{display:none}
 .form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .form-actions .btn[disabled]{opacity:.6;cursor:progress}
 .form-actions p{font-size:.8rem;color:#636160;max-width:36ch}
+.form .fuori{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-verifica{min-width:0}
 .form-alert{background:#FFF1F4;color:#AA0B56;border-radius:12px;padding:12px 14px;font-size:.9rem}
 .form-alert code{font-family:var(--font-body);font-weight:600;user-select:all}
 .form-done{display:grid;gap:12px;justify-items:start}

@@ -1,7 +1,9 @@
 /* Comportamento delle pagine nel browser. Il testo è già tutto nell'HTML: qui ci sono solo
    gli aggiornamenti legati alla data di oggi, le animazioni, il menu e l'invio dei moduli. */
 import { TAPPE, BY, MAIL, stati, oggiRoma, testiAttesa, fraseTappa, doveTappa, titoloMateriali, laTappa, esc, low } from "../lib/tour.js";
+import { LIMITI, MESSAGGIO_MIN, emailOk, sitoOk, telefonoOk } from "../lib/moduli.js";
 import { MAP_W, MAP_H } from "../lib/mappa.js";
+import { creaVerifica } from "./turnstile.js";
 import { avviaConsenso } from "./consenso.js";
 
 /* ---------- invio delle richieste ----------
@@ -9,29 +11,36 @@ import { avviaConsenso } from "./consenso.js";
    all'indirizzo FORM_ENDPOINT. Se il server risponde con uno stato 2xx il modulo mostra la conferma,
    altrimenti mostra un errore con l'indirizzo email. Campi inviati: vedi README.
    Fuori da visibility-lab.rankwit.ai (per esempio sull'anteprima su GitHub Pages) i moduli non inviano nulla
-   e invitano a scrivere all'email. Dopo un invio riuscito parte l'evento "lab_richiesta" nel dataLayer. */
+   e invitano a scrivere all'email. Se il sito è costruito con la site key di Turnstile, a ogni invio si aggiunge
+   il token della verifica antispam (vedi turnstile.js). Dopo un invio riuscito parte l'evento "lab_richiesta" nel dataLayer. */
 const FORM_ENDPOINT = "/api/richiesta";
 const FORM_HOSTS = /^(visibility-lab\.rankwit\.ai|lab\.rankwit\.ai|localhost|127\.0\.0\.1)$|\.pages\.dev$/;
 /* contesto della visita, aggiunto a ogni richiesta: pagina, provenienza, parametri utm (anche della prima pagina aperta), consenso */
 function contesto(){
-  const c = { url: location.href, referrer: document.referrer || "", lingua: navigator.language || "", schermo: (screen && screen.width ? screen.width + "x" + screen.height : "") };
+  const c = { url: location.href.slice(0, 2000), referrer: (document.referrer || "").slice(0, 2000), lingua: navigator.language || "", schermo: (screen && screen.width ? screen.width + "x" + screen.height : "") };
   try {
     const q = new URLSearchParams(location.search), utm = {};
     q.forEach(function(v, k){ if (/^(utm_|gclid|fbclid|msclkid)/.test(k)) utm[k] = v; });
     if (Object.keys(utm).length) sessionStorage.setItem("rw-utm", JSON.stringify(utm));
     const primo = JSON.parse(sessionStorage.getItem("rw-utm") || "{}");
-    Object.keys(primo).forEach(function(k){ c[k] = primo[k]; });
+    Object.keys(primo).forEach(function(k){ c[k] = String(primo[k]).slice(0, 500); });
     const cons = JSON.parse(localStorage.getItem("rw-consenso") || "null");
     if (cons){ c.consensoStatistiche = !!cons.statistiche; c.consensoMarketing = !!cons.marketing; }
   } catch(e){}
   return c;
 }
-function inviaRichiesta(rec){
-  if (!FORM_ENDPOINT || !FORM_HOSTS.test(location.hostname)) return Promise.reject({ code: "no_db" });
+const INVIO_ATTIVO = !!FORM_ENDPOINT && FORM_HOSTS.test(location.hostname);
+function inviaRichiesta(rec, verifica){
+  if (!INVIO_ATTIVO) return Promise.reject({ code: "no_db" });
   rec = Object.assign({}, rec, contesto());
-  return fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) })
+  return verifica.token()
+    .then(function(token){
+      const corpo = token ? Object.assign({}, rec, { turnstileToken: token }) : rec;
+      return fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    })
     .then(function(r){
-      if (!r.ok) throw { code: "http", status: r.status };
+      /* il server dice in "codice" perché ha rifiutato: "verifica" o "limite" */
+      if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw { code: (j && j.codice) || "http", status: r.status }; });
       try { (window.dataLayer = window.dataLayer || []).push({ event: "lab_richiesta", tipo: rec.tipo, citta: rec.citta || "" }); } catch(e){}
     });
 }
@@ -265,7 +274,6 @@ if (menuBtn && mnav){
 }
 
 /* ---------- moduli ---------- */
-const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function campi(f, p){
   const $ = function(k){ return f.querySelector("#" + p + "-" + k); };
   const v = function(k){ const el = $(k); return (el ? el.value : "").trim(); };
@@ -279,8 +287,13 @@ function campi(f, p){
   f.addEventListener("change", function(e){ if (e.target.tagName === "SELECT" && e.target.getAttribute("aria-invalid") === "true") setErr(e.target.id.replace(p + "-", ""), ""); });
   return { $: $, v: v, setErr: setErr };
 }
+const TEL_ERR = "Scrivi un solo numero di telefono, da 6 a 15 cifre.";
 function errore(alert, err, cosa){
-  alert.innerHTML = (err && err.code === "no_db")
+  const code = err && err.code, scrivi = "scrivici a <code>" + MAIL + "</code>.";
+  alert.innerHTML = code === "verifica" ? "La verifica antispam non è riuscita. Riprova tra qualche secondo oppure " + scrivi
+    : code === "attesa" ? "Completa la verifica antispam qui sopra e invia di nuovo. Se non funziona, " + scrivi
+    : code === "limite" ? "Abbiamo ricevuto troppi invii in poco tempo. Riprova tra 15 minuti oppure " + scrivi
+    : code === "no_db"
     ? "Da questa pagina non è possibile inviare " + cosa + ". Scrivici a <code>" + MAIL + "</code>" + (cosa === "la richiesta" ? " indicando città e nome della struttura." : ".")
     : "Invio non riuscito. Riprova tra qualche minuto oppure scrivici a <code>" + MAIL + "</code>.";
   alert.hidden = false;
@@ -289,7 +302,7 @@ function errore(alert, err, cosa){
 /* Avvisami / proponi una città */
 function wireAvvisami(f){
   const p = f.dataset.p, pagina = f.dataset.pagina || "", originale = f.innerHTML;
-  const c = campi(f, p);
+  const c = campi(f, p), verifica = creaVerifica(f, p, INVIO_ATTIVO);
   f.addEventListener("change", function(e){
     if (e.target.id !== p + "-citta" || e.target.tagName !== "SELECT") return;
     const altra = e.target.value === "__altra";
@@ -312,12 +325,13 @@ function wireAvvisami(f){
     if (!fisso) mark("citta", sel && sel.value ? "" : "Scegli una città.");
     if (altra) mark("altra", c.v("altra") ? "" : "Scrivi la città che proponi.");
     mark("nome", c.v("nome") ? "" : "Scrivi nome e cognome.");
-    mark("email", EMAIL_OK.test(c.v("email")) ? "" : "Scrivi un indirizzo email valido.");
+    mark("email", emailOk(c.v("email")) ? "" : "Scrivi un indirizzo email valido.");
     mark("struttura", c.v("struttura") ? "" : "Scrivi il nome della struttura.");
     mark("tipo", c.v("tipo") ? "" : "Scegli il tipo di struttura.");
     let sito = c.v("sito");
     if (sito && !/^https?:\/\//i.test(sito)) sito = "https://" + sito;
-    mark("sito", !sito || /^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(sito) ? "" : "Controlla l'indirizzo del sito.");
+    mark("sito", !sito || sitoOk(sito) ? "" : "Controlla l'indirizzo del sito.");
+    mark("tel", !c.v("tel") || telefonoOk(c.v("tel")) ? "" : TEL_ERR);
     const priv = c.$("privacy").checked;
     c.$("privacy-wrap").classList.toggle("invalid", !priv);
     if (!priv && !first) first = c.$("privacy");
@@ -327,9 +341,10 @@ function wireAvvisami(f){
     const proposta = !S.upcoming.some(function(t){ return t.citta.toLowerCase() === citta.toLowerCase(); });
     const rec = { tipo: proposta ? "proposta" : "avvisami", citta: citta, nome: c.v("nome"), email: c.v("email"),
                   struttura: c.v("struttura"), tipoStruttura: c.v("tipo"), sito: sito, telefono: c.v("tel"),
-                  consensoPrivacy: true, pagina: pagina, inviatoIl: new Date().toISOString() };
+                  consensoPrivacy: true, pagina: pagina, inviatoIl: new Date().toISOString(), extra_field: c.v("extra") };
     const btn = c.$("submit"); btn.disabled = true; btn.textContent = "Invio in corso";
-    inviaRichiesta(rec).then(function(){
+    inviaRichiesta(rec, verifica).then(function(){
+      verifica.togli();
       const nome = esc(rec.nome.split(" ")[0]);
       f.innerHTML = '<div class="form-done" role="status" tabindex="-1"><span class="ok" aria-hidden="true">✓</span><h3>Richiesta inviata</h3><p>'
         + (proposta
@@ -340,6 +355,7 @@ function wireAvvisami(f){
     }, function(err){
       btn.disabled = false; btn.innerHTML = 'Invia la richiesta <span class="arr" aria-hidden="true">→</span>';
       errore(alert, err, "la richiesta");
+      verifica.azzera();
     });
   });
 }
@@ -347,7 +363,7 @@ function wireAvvisami(f){
 /* Contatti */
 function wireContatti(f){
   const p = "ct", originale = f.innerHTML;
-  const c = campi(f, p);
+  const c = campi(f, p), verifica = creaVerifica(f, p, INVIO_ATTIVO);
   f.addEventListener("click", function(e){
     if (!e.target.closest || !e.target.closest("[data-again]")) return;
     f.innerHTML = originale;
@@ -358,24 +374,27 @@ function wireContatti(f){
     let first = null;
     const mark = function(k, msg){ c.setErr(k, msg); if (msg && !first) first = c.$(k); };
     mark("nome", c.v("nome") ? "" : "Scrivi nome e cognome.");
-    mark("email", EMAIL_OK.test(c.v("email")) ? "" : "Scrivi un indirizzo email valido.");
+    mark("email", emailOk(c.v("email")) ? "" : "Scrivi un indirizzo email valido.");
+    mark("tel", !c.v("tel") || telefonoOk(c.v("tel")) ? "" : TEL_ERR);
     mark("arg", c.v("arg") ? "" : "Scegli un argomento.");
-    mark("msg", c.v("msg").length >= 5 ? "" : "Scrivi il messaggio.");
+    mark("msg", c.v("msg").length >= MESSAGGIO_MIN ? "" : "Scrivi il messaggio.");
     const priv = c.$("privacy").checked;
     c.$("privacy-wrap").classList.toggle("invalid", !priv);
     if (!priv && !first) first = c.$("privacy");
     const alert = c.$("alert");
     if (first){ alert.textContent = "Controlla i campi evidenziati."; alert.hidden = false; first.focus(); return; }
     alert.hidden = true;
-    const rec = { tipo: "contatto", argomento: c.v("arg"), messaggio: c.v("msg").slice(0, 4000), nome: c.v("nome"), email: c.v("email"),
-                  struttura: c.v("org"), telefono: c.v("tel"), consensoPrivacy: true, pagina: "contatti", inviatoIl: new Date().toISOString() };
+    const rec = { tipo: "contatto", argomento: c.v("arg"), messaggio: c.v("msg").slice(0, LIMITI.messaggio), nome: c.v("nome"), email: c.v("email"),
+                  struttura: c.v("org"), telefono: c.v("tel"), consensoPrivacy: true, pagina: "contatti", inviatoIl: new Date().toISOString(), extra_field: c.v("extra") };
     const btn = c.$("submit"); btn.disabled = true; btn.textContent = "Invio in corso";
-    inviaRichiesta(rec).then(function(){
+    inviaRichiesta(rec, verifica).then(function(){
+      verifica.togli();
       f.innerHTML = '<div class="form-done" role="status" tabindex="-1"><span class="ok" aria-hidden="true">✓</span><h3>Messaggio inviato</h3><p>Grazie, ' + esc(rec.nome.split(" ")[0]) + ". Ti rispondiamo a " + esc(rec.email) + '.</p><button type="button" data-again>Scrivi un altro messaggio</button></div>';
       f.querySelector(".form-done").focus();
     }, function(err){
       btn.disabled = false; btn.innerHTML = 'Invia il messaggio <span class="arr" aria-hidden="true">→</span>';
       errore(alert, err, "il messaggio");
+      verifica.azzera();
     });
   });
 }
