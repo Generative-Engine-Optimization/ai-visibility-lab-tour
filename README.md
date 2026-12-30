@@ -30,6 +30,7 @@ Tutto il testo è già nell'HTML: JavaScript serve solo per animazioni, menu, in
 ```
 src/pages/                 pagine: index, hotel, destinations, tappe/[id], llms.txt
 src/lab/lib/tour.js        le tappe (per aggiungerne o modificarne una si cambia solo qui)
+src/lab/lib/moduli.js      regole dei moduli (voci dei menu, lunghezze, controlli), usate dal browser e dalla Function
 src/lab/lib/faq.js         domande frequenti (pagina e dati strutturati)
 src/lab/lib/contenuti.js   testi usati in più pagine (sessioni, report, passi)
 src/lab/lib/seo.js         dati strutturati
@@ -37,8 +38,11 @@ src/lab/lib/legale.js      titolare del trattamento e data delle informative
 src/lab/components/        testata, footer, mappa, tabellone, moduli, banner dei cookie
 src/lab/layouts/Base.astro <head> comune: SEO, JSON-LD, tracciamento
 src/lab/scripts/tour.js    JavaScript del browser
+src/lab/scripts/turnstile.js verifica antispam dei moduli
 src/lab/scripts/consenso.js banner dei cookie e Consent Mode
 src/lab/styles/tour.css    stili
+functions/api/richiesta.js riceve i moduli e li inoltra a Make (Pages Function)
+test/                      prove della Function e del controllo di deploy (npm test)
 public/assets/             mappa dell'Italia e loghi
 public/og/                 immagini per i social (1200×630)
 scripts/og.mjs             rigenera le immagini di public/og
@@ -52,14 +56,15 @@ Node 22.12 o successivo.
 npm install
 npm run dev               # sviluppo su http://localhost:4321
 npm run build             # sito per visibility-lab.rankwit.ai in dist/
-npm run deploy            # build e pubblicazione su Cloudflare Pages (servono CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID)
+npm test                  # prove della Function e del controllo di deploy, senza rete
+npm run deploy            # build e pubblicazione su Cloudflare Pages (servono CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID e PUBLIC_TURNSTILE_SITE_KEY)
 npm run build:anteprima   # copia per GitHub Pages (sotto /ai-visibility-lab-tour/, noindex, senza tracciamento)
 npm run og                # rigenera public/og (serve: npm i -D playwright && npx playwright install chromium)
 ```
 
 ## Messa online
 
-Il sito è pubblicato su Cloudflare Pages (progetto `visibility-lab`, dominio visibility-lab.rankwit.ai) con `npm run deploy`, che costruisce `dist/` e la carica con wrangler. Servono le variabili d'ambiente `CLOUDFLARE_API_TOKEN` (permesso Cloudflare Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
+Il sito è pubblicato su Cloudflare Pages (progetto `visibility-lab`, dominio visibility-lab.rankwit.ai) con `npm run deploy`, che costruisce `dist/` e la carica con wrangler. Servono le variabili d'ambiente `CLOUDFLARE_API_TOKEN` (permesso Cloudflare Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`. Il deploy si ferma se manca `PUBLIC_TURNSTILE_SITE_KEY` (vedi "Moduli e lead"); per pubblicare comunque, senza verifica antispam: `SENZA_TURNSTILE=1 npm run deploy`.
 
 ### In alternativa: dentro il progetto di lab.rankwit.ai
 
@@ -71,7 +76,7 @@ Dal sito attuale risulta un progetto Astro su Cloudflare. Se si vuole unire tutt
 
 Poi:
 
-1. La cartella `src/lab/` così com'è.
+1. La cartella `src/lab/` così com'è, e `functions/api/richiesta.js` (che importa `src/lab/lib/moduli.js`).
 2. Le pagine: `src/pages/index.astro` (sostituisce la home attuale), `hotel.astro`, `destinations.astro`, `tappe/[id].astro`, `llms.txt.js`. Hanno `export const prerender = true`, quindi restano statiche anche se il progetto è in modalità server.
 3. `public/assets/mappa-italia.svg`, `public/assets/loghi/`, `public/og/`.
 4. Le righe di `public/robots.txt` e `public/_redirects`, da unire ai file che ci sono già.
@@ -89,7 +94,9 @@ Le pagine puntano a `/firenze`, `/eventi`, `/assets/rankwit-symbol.png`, `/asset
 
 ## Moduli e lead
 
-I due moduli (Avvisami / proponi una città, e Contatti) mandano una richiesta `POST` con corpo JSON a `/api/richiesta` (costante `FORM_ENDPOINT` in `src/lab/scripts/tour.js`). L'endpoint è la Pages Function `functions/api/richiesta.js`, caricata insieme al sito da `npm run deploy`: controlla i campi obbligatori e inoltra tutto al webhook di Make indicato nel secret `MAKE_WEBHOOK` del progetto Pages (`wrangler pages secret put MAKE_WEBHOOK --project-name visibility-lab`; in locale in `.dev.vars`, non nel repo). Se Make risponde 2xx il modulo mostra la conferma, altrimenti un errore con info@rankwit.ai.
+I due moduli (Avvisami / proponi una città, e Contatti) mandano una richiesta `POST` con corpo JSON a `/api/richiesta` (costante `FORM_ENDPOINT` in `src/lab/scripts/tour.js`). L'endpoint è la Pages Function `functions/api/richiesta.js`, caricata insieme al sito da `npm run deploy`: controlla i dati, tiene solo i campi della tabella qui sotto e li inoltra al webhook di Make indicato nel secret `MAKE_WEBHOOK` del progetto Pages (`wrangler pages secret put MAKE_WEBHOOK --project-name visibility-lab`; in locale in `.dev.vars`, non nel repo). Se Make risponde 2xx il modulo mostra la conferma, altrimenti un errore con info@rankwit.ai.
+
+Per aggiungere un campo a un modulo va aggiunto anche all'elenco nella Function, altrimenti viene scartato. Voci dei menu, lunghezze massime e controlli di email, sito e telefono stanno in `src/lab/lib/moduli.js` e valgono sia nel browser sia sul server.
 
 Campi che arrivano al webhook:
 
@@ -106,9 +113,41 @@ Campi che arrivano al webhook:
 | `pagina` | `"home"` o `"tappa-<id>"` | `"contatti"` |
 | `inviatoIl` | data ISO (browser) | data ISO (browser) |
 | `url`, `referrer`, `lingua`, `schermo` | pagina e provenienza, dal browser | idem |
-| `utm_*`, `gclid`, `fbclid`, `msclkid` | parametri della prima pagina aperta nella sessione | idem |
+| `utm_*`, `gclid`, `fbclid`, `msclkid` | parametri della prima pagina aperta nella sessione (al massimo 10 `utm_*`, solo lettere minuscole, cifre e `_`) | idem |
 | `consensoStatistiche`, `consensoMarketing` | scelta sui cookie, se fatta | idem |
 | `ricevutoIl`, `sito`, `ip`, `paese`, `regione`, `citta_ip`, `cap_ip`, `fusoOrario`, `userAgent`, `refererHttp` | aggiunti dal server (Cloudflare) | idem |
+
+Il campo `sito` che arriva a Make è il nome del sito che ha ricevuto la richiesta, aggiunto dal server.
+
+Il browser manda anche `extra_field` (campo trappola, invisibile alle persone: se è compilato la Function risponde 200 senza inoltrare) e `turnstileToken`. Nessuno dei due arriva a Make.
+
+### Antispam
+
+| Nome | Dove | A cosa serve |
+|---|---|---|
+| `PUBLIC_TURNSTILE_SITE_KEY` | variabile d'ambiente (o `.env`) quando si costruisce il sito | site key di Cloudflare Turnstile, pubblica. Senza, nessun widget |
+| `TURNSTILE_SECRET` | secret del progetto Pages | attiva la verifica sul server. Senza, la verifica è spenta |
+| `RATE_DB` | binding D1 del progetto Pages | database del contatore di invii. Senza, il limite è spento. La tabella si crea da sola al primo invio |
+| `RATE_SALT` | secret del progetto Pages | testo casuale lungo, serve a non salvare gli IP in chiaro. Se manca il limite resta spento |
+
+Per attivare la verifica, **in quest'ordine**: creare il widget in Cloudflare con l'hostname `visibility-lab.rankwit.ai` (e gli altri da cui si inviano moduli), pubblicare con `PUBLIC_TURNSTILE_SITE_KEY`, controllare che il widget compaia quando si comincia a compilare un modulo, e solo dopo impostare `TURNSTILE_SECRET` e ripubblicare. Nell'ordine inverso gli invii verrebbero rifiutati. Per tornare indietro si toglie `TURNSTILE_SECRET` e si ripubblica.
+
+Con `TURNSTILE_SECRET` impostato, un token assente, non valido o non verificabile blocca l'invio. Il limite è di 5 invii per IP e 30 per modulo ogni 15 minuti; se il database non risponde l'invio passa.
+
+In locale: `npm run build` con la site key di prova `1x00000000000000000000AA`, poi `npx wrangler pages dev dist --d1 RATE_DB` con in `.dev.vars` un `MAKE_WEBHOOK` finto, `TURNSTILE_SECRET=1x0000000000000000000000000000000AA` e un `RATE_SALT` qualsiasi. Solo su `localhost` e `127.0.0.1` non si confrontano `hostname` e `action`, che le chiavi di prova non restituiscono.
+
+Risposte di `/api/richiesta` (JSON con `ok` e, negli errori, `errore`; `codice` dove indicato):
+
+| Stato | Quando |
+|---|---|
+| 200 | richiesta inoltrata a Make |
+| 400 | corpo o campi non validi |
+| 403 | origine diversa dal sito, oppure verifica antispam non riuscita (`codice: "verifica"`) |
+| 405 | metodo diverso da POST |
+| 413 | corpo oltre 16 KB |
+| 429 | troppi invii (`codice: "limite"`) |
+| 500 | `MAKE_WEBHOOK` non configurato |
+| 502 | Make non ha accettato la richiesta o non ha risposto entro 6 secondi |
 
 Dopo un invio riuscito la pagina mette nel `dataLayer` l'evento `lab_richiesta` (con `tipo` e `citta`), utilizzabile in Tag Manager. I moduli inviano solo da visibility-lab.rankwit.ai, lab.rankwit.ai, `localhost`, `127.0.0.1` e `*.pages.dev`; altrove (per esempio nell'anteprima su GitHub Pages) invitano a scrivere a info@rankwit.ai.
 
