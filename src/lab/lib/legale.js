@@ -9,4 +9,4 @@ export const TITOLARE = {
   emailReferente: "dario@rankwit.ai"
 };
 /* data dell'ultimo aggiornamento delle due informative */
-export const AGGIORNATO = "2 novembre 2026";
+export const AGGIORNATO = "30 dicembre 2026";

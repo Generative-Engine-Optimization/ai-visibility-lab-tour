@@ -6,3 +6,5 @@ dist/
 .claude/
 .wrangler/
 .dev.vars
+.env
+.env.*

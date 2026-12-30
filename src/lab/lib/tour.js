@@ -58,9 +58,6 @@ export const TAPPE = [
   { id:"napoli", citta:"Napoli", regione:"Campania", lat:40.8518, lon:14.2681, domanda:"hotel a Napoli vicino al porto per i traghetti" }
 ];
 
-export const TIPI = ["Hotel balneare o stagionale","Hotel di città o business","Gruppo o catena","Struttura extralberghiera","DMO o ente del turismo","Tour operator o travel brand"];
-export const ARGOMENTI = ["Informazioni sul Lab", "Partecipare a una tappa", "Organizzare una tappa nel mio territorio", "Collaborazioni e sponsor", "Stampa", "Altro"];
-
 /* vecchi indirizzi delle tappe: la tappa di Pistoia si chiamava San Marcello */
 export const ALIAS = { "san-marcello": "pistoia" };
 
